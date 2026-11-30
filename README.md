@@ -1,14 +1,8 @@
 # 拼好｜照片排版工具
 
-拼好是一款极简浅色的照片自动排版工具。选择 3–9 张照片，生成适合朋友圈和小红书的配图。
+拼好是一款 Android 照片排版工具。选择 3–9 张照片，生成朋友圈方图或小红书竖图，并保存到手机相册。照片在设备本地处理。
 
-## 在线体验
+- [拼好官网](https://langstonsnedegar-hash.github.io/pinhao-photo-layout/)
+- [下载 Android APK](https://langstonsnedegar-hash.github.io/pinhao-photo-layout/pinhao.apk)
 
-- [拼好官网](https://pinhao-photo-layout.pithypanel16.chatgpt.site)
-- [在线排版工具](https://pinhao-photo-layout.pithypanel16.chatgpt.site)
-
-## Android
-
-Android APK 安装包持续发布在官网的下载入口中。
-
-功能包括自动排版、平台尺寸适配、图片裁剪和配套文案生成。照片在设备本地处理。
+安装包为 v0.1.0 调试版，适用于 Android 10 及以上。
