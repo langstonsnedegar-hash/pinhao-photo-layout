@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>拼好｜照片排版</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ece2d8;color:#2c211d;font:16px/1.55 system-ui,sans-serif}main{max-width:460px;min-height:100svh;margin:auto;background:#fff9f3;padding:24px;box-shadow:0 0 50px #45251916}h1,h2,p{margin:0}h1{font-size:37px;line-height:1.15;letter-spacing:-.055em;margin:30px 0 12px}p,small{color:#69574d}header,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:22px}header strong{font-size:22px}button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:99px;padding:10px 14px;background:#f3e4d9;color:#482a20;font-weight:650}.primary,button[aria-pressed=true]{background:#a83d29;color:white}.primary{padding:13px 18px}.wide{width:100%;margin-top:18px}button:disabled{opacity:.48;cursor:default}button:focus-visible{outline:3px solid #591d13;outline-offset:3px}.hero{display:grid;grid-template-columns:1fr 1.35fr;gap:7px;align-items:center;margin:26px 3px 32px}.hero img{width:100%;height:220px;object-fit:cover;border:5px solid #fff;border-radius:14px;box-shadow:0 8px 20px #42261f38}.hero img:first-child{transform:rotate(-9deg) translateX(10px)}.hero img:last-child{transform:rotate(5deg)}.foot{text-align:center;font-size:13px;margin-top:8px}.thumbs,.previews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}.thumbs button{position:relative;padding:0;overflow:hidden;border-radius:10px;aspect-ratio:1}.thumbs img,.output canvas,.previews canvas{width:100%;display:block;border-radius:9px}.thumbs img{height:100%;object-fit:cover}.thumbs b{position:absolute;top:4px;right:4px;color:white;background:#a83d29;border-radius:50%;min-width:23px}.thumbs [aria-pressed=true]{outline:2px solid #a83d29}.previews button{border-radius:10px;padding:6px;font-size:12px}.output canvas{touch-action:none}.output button{margin:8px 4px 18px 0}.row{margin:14px 0}input[type=text],textarea{width:100%;border:1px solid #d6bdae;border-radius:9px;padding:8px;background:white}textarea{min-height:75px}.copy-box{margin:12px 0}.copy-actions{display:flex;gap:8px;flex-wrap:wrap}[hidden]{display:none!important}#status{margin:10px 0}
+
+:root{color-scheme:light}body{background:radial-gradient(ellipse at 50% 0,#f8eee3,#e8ddd2 75%);color:#2c211c}
+main{background:linear-gradient(160deg,#fffdf8,#f9efe6);padding:28px 26px;box-shadow:0 16px 80px #4226161c}
+h1,h2{font-family:"Songti SC","Noto Serif SC","SimSun",serif}
+h1{font-size:clamp(34px,9vw,48px);margin:40px 0 18px;line-height:1.21;letter-spacing:-.06em}
+h2{font-weight:700;letter-spacing:-.025em}header strong{letter-spacing:.15em}
+header{border-bottom:1px solid #ddc9b8;padding-bottom:15px}.hero{margin:28px 0 36px;padding:20px 10px;border-radius:48% 48% 18px 18px;background:#efe0d1}
+.hero img{height:clamp(175px,53vw,247px);border-color:#fffbf3;filter:saturate(.84)}
+.primary,button[aria-pressed=true]{background:#783a31;color:#fffaf3}.wide{min-height:49px}.output>div{padding:9px;margin-bottom:14px;background:#fffdf8;border:1px solid #e7d7c7;border-radius:16px}
+.output canvas{background:#f2e5d7}.copy-tools{margin-top:20px;border-top:1px solid #ddc9b8;padding-top:17px}.copy-tools label{display:block;font-size:13px;color:#69574d;margin-bottom:6px}.copy-tools select{font:inherit;width:100%;background:#fffcf6;color:inherit;border:1px solid #d8c2af;border-radius:10px;padding:8px 10px}
+.copy-card{background:#fffdf8;border:1px solid #e7d7c7;border-radius:15px;padding:15px;margin-top:10px}.copy-card h3{margin:0 0 5px;font-family:"Songti SC","SimSun",serif}.copy-card small{display:block;margin:8px 0}.copy-card button{font-size:13px}
+#copy{margin-top:24px}#copyStatus{min-height:22px;margin-top:8px}
+</style>
+<main>
+<section id="home" tabindex="-1"><header><strong>拼好</strong></header>
+<h1>选几张照片，<br>拼一套发帖配图。</h1><p>把探店和日常照片排成小红书和朋友圈配图。</p>
+<div class="hero"><img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=480&auto=format&fit=crop" alt="咖啡特写"><img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=640&auto=format&fit=crop" alt="咖啡馆照片排版示例"></div>
+<button class="primary wide" id="start">选择照片</button><p class="foot">你的照片只在当前设备处理</p></section>
+<section id="picker" tabindex="-1" hidden><header><button id="backHome" aria-label="返回首页">←</button><h2>选照片</h2><small id="count">0/9</small></header>
+<button id="pick">导入照片</button><input type="file" id="files" accept="image/*" multiple hidden><p id="status" role="status" hidden></p>
+<p id="pickerHint">一次导入 3–9 张照片。</p><div class="thumbs" id="thumbs"></div>
+<button class="primary wide" id="generate" disabled>生成排版</button></section>
+<section id="preview" tabindex="-1" hidden><header><button id="backPicker" aria-label="返回选照片">←</button><h2>排版预览</h2><span></span></header>
+<div class="row" id="platform"><button data-mode="note" aria-pressed="true">小红书 3:4</button><button data-mode="moments" aria-pressed="false">朋友圈 1:1</button></div>
+<p>拖动照片可调整裁剪位置。</p><div class="output" id="output"></div>
+<h2>排版样式</h2><div class="previews" id="previews"></div>
+<div class="row"><label for="title">店名（可选）</label><input id="title" type="text" maxlength="22" placeholder="输入店名"></div>
+<p id="exportStatus" role="status"></p>
+<div class="copy-tools"><label for="theme">照片主题</label><select id="theme"><option value="auto">按照片色调搭配</option><option value="cafe">咖啡与探店</option><option value="travel">旅行与风景</option><option value="daily">日常与朋友</option></select><button class="primary wide" id="generateCopy" aria-controls="copy" aria-expanded="false">生成配套文案</button></div>
+<section id="copy" hidden><h2>配套文案</h2><p id="copyBasis"></p><div id="copyCards"></div><p id="copyStatus" role="status"></p></section></section></main>
+<script>
+const el = id => document.getElementById(id);
+const names = ['主图＋细节','均匀拼图','大图留白'];
+let photos=[], main=0, style=0, mode='note', offsets=new Map(), loading=false;
+function photoTone(){
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 12;
+  const ctx = canvas.getContext('2d', {willReadFrequently:true});
+  let warmth = 0, light = 0;
+  for (const photo of photos) {
+    ctx.clearRect(0,0,12,12);
+    ctx.drawImage(photo,0,0,12,12);
+    const data = ctx.getImageData(0,0,12,12).data;
+    for (let i=0;i<data.length;i+=4) {
+      warmth += (data[i]-data[i+2])*data[i+3]/255;
+      light += (.2126*data[i]+.7152*data[i+1]+.0722*data[i+2])*data[i+3]/255;
+    }
+  }
+  const pixels = photos.length*144;
+  if(light/pixels<105) return ['低光','光线暗下去，想留下的细节反而更清楚'];
+  if(warmth/pixels>15) return ['暖色','把这些暖色的片刻收进今天'];
+  if(warmth/pixels< -9) return ['清冷色调','喜欢这组照片里安静的冷色'];
+  return ['自然色调','日常的颜色，本来就很好看'];
+}
+
+function hideCopy(){
+  el('copy').hidden = true;
+  el('generateCopy').setAttribute('aria-expanded','false');
+}
+
+function makeCopy(){
+  if(!photos.length) return;
+  const [tone, mood] = photoTone();
+  const theme = el('theme');
+  const place = el('title').value.trim();
+  const subjects = {
+    auto:['今天的片刻','#生活碎片 #照片日记'],
+    cafe:['探店时光','#咖啡馆 #探店记录'],
+    travel:['旅途一角','#旅行随拍 #风景记录'],
+    daily:['寻常日子','#日常记录 #生活照片']
+  };
+  const [subject,tags] = subjects[theme.value];
+  const title = place ? place + ' · ' + subject : subject;
+  const count = photos.length;
+  const options = mode==='note' ? [
+    [title,mood+'。用 '+count+' 张照片，记住当时的样子。'],
+    ['把'+subject+'拼成一页','从一张主图开始，剩下的照片留给那些容易错过的细节。'],
+    ['照片里的小事',mood+'。过些日子再看，应该还会记得这一刻。']
+  ] : [
+    [title,mood+'。'],
+    ['今天留了 '+count+' 张照片','拼在一起，就成了今天的一小页。'],
+    ['舍不得删的一组','挑不出最喜欢的一张，那就都留下。']
+  ];
+  el('copyBasis').textContent = tone+' · '+theme.selectedOptions[0].textContent;
+  el('copyStatus').textContent = '';
+  el('copyCards').replaceChildren(...options.map(([heading,body],index)=>{
+    const card = document.createElement('article');
+    card.className = 'copy-card';
+    const h = document.createElement('h3');
+    const p = document.createElement('p');
+    const tag = document.createElement('small');
+    const button = document.createElement('button');
+    h.textContent = heading;
+    p.textContent = body;
+    tag.textContent = mode==='note' ? tags : '';
+    tag.hidden = !tag.textContent;
+    button.textContent = '复制第 '+(index+1)+' 条';
+    button.onclick = async ()=>{
+      const caption = [heading,body,tag.textContent].filter(Boolean).join(String.fromCharCode(10,10));
+      try {
+        await navigator.clipboard.writeText(caption);
+        el('copyStatus').textContent = '第 '+(index+1)+' 条已复制。';
+      } catch {
+        el('copyStatus').textContent = '请选中文案后手动复制。';
+      }
+    };
+    card.append(h,p,tag,button);
+    return card;
+  }));
+  el('copy').hidden = false;
+  el('generateCopy').setAttribute('aria-expanded','true');
+  el('copy').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function grid(items,x,y,w,h,cols,gap){
+  const rows=Math.ceil(items.length/cols);
+  return items.map((id,i)=>{
+    const col=i%cols, row=Math.floor(i/cols);
+    const count=Math.min(cols,items.length-row*cols);
+    const width=(w-gap*(count-1))/count, height=(h-gap*(rows-1))/rows;
+    return {id,x:x+col*(width+gap),y:y+row*(height+gap),w:width,h:height};
+  });
+}
+function plan(variant,page,w,h){
+  const ordered=[main,...photos.map((_,i)=>i).filter(i=>i!==main)];
+  const pad=variant===2?76:36, gap=16, title=el('title').value.trim();
+  const top=title?pad+92:pad, width=w-pad*2, height=h-top-pad;
+  let items=ordered;
+  if(mode==='note') items=page===0?ordered.slice(0,variant===2?1:3):ordered.slice(variant===2?1:3);
+  if(mode==='note' && page===1 && !items.length) items=ordered.slice(1);
+  if(variant===1 || page===1 || items.length===1){
+    const cols=items.length===2 && photos[items[0]].width>photos[items[0]].height?1:Math.min(items.length,items.length>6?3:2);
+    return grid(items,pad,top,width,height,cols,gap);
+  }
+  const lead=photos[items[0]], wide=lead.width>=lead.height;
+  const split=wide || mode==='note';
+  const fraction=variant===2?.66:.57;
+  const hero={id:items[0],x:pad,y:top,w:split?width:width*fraction,h:split?height*fraction:height};
+  const rest=items.slice(1);
+  return [hero,...grid(rest,split?pad:pad+hero.w+gap,split?top+hero.h+gap:top,
+    split?width:width-hero.w-gap,split?height-hero.h-gap:height,
+    split?Math.min(rest.length,rest.length>4?3:2):1,gap)];
+}
+function draw(canvas,variant,page){
+  const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d');
+  const bg=['#f8f3e9','#ecefe6','#f4e6da'][variant];
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,w,h);
+  const title=el('title').value.trim();
+  if(title){
+    ctx.fillStyle='#292d23';
+    ctx.font='bold 58px system-ui, sans-serif';
+    ctx.textBaseline='top';
+    const pad=variant===2?76:36;
+    ctx.fillText(title,pad,pad,w-pad*2);
+  }
+  const tiles=plan(variant,page,w,h);
+  for(const tile of tiles){
+    const {id,x,y,w:tw,h:th}=tile, img=photos[id];
+    const scale=Math.max(tw/img.width,th/img.height);
+    const iw=img.width*scale,ih=img.height*scale;
+    const key=[mode,variant,page,id].join(':');
+    const pos=offsets.get(key)||{x:.5,y:.5};
+    Object.assign(tile,{key,dx:iw-tw,dy:ih-th});
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x,y,tw,th);
+    ctx.clip();
+    ctx.drawImage(img,x-tile.dx*pos.x,y-tile.dy*pos.y,iw,ih);
+    ctx.restore();
+  }
+  return tiles;
+}
+function makeCanvas(){
+  const canvas=document.createElement('canvas');
+  canvas.width=1080;
+  canvas.height=mode==='note'?1440:1080;
+  return canvas;
+}
+function crop(canvas,page){
+  let drag;
+  canvas.onpointerdown=event=>{
+    const scale=canvas.width/canvas.getBoundingClientRect().width;
+    const rect=canvas.getBoundingClientRect();
+    const x=(event.clientX-rect.left)*scale,y=(event.clientY-rect.top)*scale;
+    const tile=draw(canvas,style,page).find(t=>x>=t.x&&x<t.x+t.w&&y>=t.y&&y<t.y+t.h);
+    if(!tile)return;
+    drag={tile,scale,x:event.clientX,y:event.clientY,pos:offsets.get(tile.key)||{x:.5,y:.5}};
+    canvas.setPointerCapture(event.pointerId);
+  };
+  canvas.onpointermove=event=>{
+    if(!drag)return;
+    const {tile,scale,x,y,pos}=drag;
+    const clamp=n=>Math.min(1,Math.max(0,n));
+    offsets.set(tile.key,{x:tile.dx?clamp(pos.x-(event.clientX-x)*scale/tile.dx):.5,
+      y:tile.dy?clamp(pos.y-(event.clientY-y)*scale/tile.dy):.5});
+    draw(canvas,style,page);
+  };
+  canvas.onlostpointercapture=()=>{
+    if(!drag)return;
+    drag=null;
+    renderPreviews();
+  };
+}
+function renderPreviews(){
+  el('previews').replaceChildren(...names.map((name,i)=>{
+    const button=document.createElement('button'),canvas=makeCanvas();
+    draw(canvas,i,0);
+    button.append(canvas,name);
+    button.setAttribute('aria-pressed',i===style);
+    button.onclick=()=>{style=i;renderPreviews();renderOutput();};
+    return button;
+  }));
+}
+function renderOutput(){
+  el('output').replaceChildren();
+  for(let page=0;page<(mode==='note'?2:1);page++){
+    const wrapper=document.createElement('div'),canvas=makeCanvas(),button=document.createElement('button');
+    const name=mode==='note'?(page===0?'小红书封面':'小红书内页'):'朋友圈拼图';
+    draw(canvas,style,page);
+    crop(canvas,page);
+    button.className='primary';
+    button.textContent='下载'+name;
+    button.onclick=()=>{
+      button.disabled=true;
+      canvas.toBlob(blob=>{
+        button.disabled=false;
+        if(!blob){ el('exportStatus').textContent='导出失败，请重试。'; return; }
+        const url=URL.createObjectURL(blob),link=document.createElement('a');
+        link.href=url;link.download=name+'.jpg';
+        document.body.append(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),15000);
+      },'image/jpeg',.95);
+    };
+    wrapper.append(canvas,button);
+    el('output').append(wrapper);
+  }
+}
+function render(){
+  el('thumbs').replaceChildren(...photos.map((photo,i)=>{
+    const button=document.createElement('button'),image=document.createElement('img');
+    image.src=photo.src;image.alt='照片 '+(i+1);
+    const order = document.createElement('b');
+    order.textContent = i + 1;
+    button.append(image,order);
+    button.setAttribute('aria-pressed',i===main);
+    button.onclick=()=>{main=i;offsets.clear();render();el('thumbs').children[i].focus();};
+    return button;
+  }));
+  renderPreviews();
+  renderOutput();
+  hideCopy();
+}
+function setStatus(message){
+  el('status').textContent=message;
+  el('status').hidden=!message;
+}
+async function decode(file){
+  const url=URL.createObjectURL(file), image=new Image();
+  image.src=url;
+  try { await image.decode(); return image; }
+  catch(error){URL.revokeObjectURL(url);throw error;}
+}
+function showScreen(active) {
+  for (const id of ['home','picker','preview']) el(id).hidden = id !== active;
+  el(active).focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+el('start').onclick=()=>showScreen('picker');
+el('backHome').onclick=()=>showScreen('home');
+el('backPicker').onclick=()=>showScreen('picker');
+el('generate').onclick=()=>{if(photos.length>=3 && !loading)showScreen('preview');};
+el('pick').onclick=()=>el('files').click();
+el('files').onchange=async event=>{
+  if(loading)return;
+  const files=Array.from(event.target.files);
+  event.target.value='';
+  if(files.length<3||files.length>9){setStatus('请一次选择 3–9 张照片。');return;}
+  loading=true;
+  el('pick').disabled=true;
+  el('generate').disabled=true;
+  setStatus('正在读取照片…');
+  try{
+    const decoded=await Promise.allSettled(files.map(decode));
+    const images=decoded.filter(item=>item.status==='fulfilled').map(item=>item.value);
+    if(images.length!==files.length){
+      images.forEach(image=>URL.revokeObjectURL(image.src));
+      setStatus('有照片无法读取，请尝试 JPG、PNG 或 WebP。');
+      return;
+    }
+    photos.forEach(image=>URL.revokeObjectURL(image.src));
+    photos=images;main=0;style=0;offsets.clear();
+    el('count').textContent=photos.length+'/9';
+    el('pickerHint').textContent='点选照片可设为主图。';
+    el('pick').textContent='重新选择照片';
+    render();
+    setStatus('已导入 '+photos.length+' 张照片。');
+  }finally{loading=false;el('pick').disabled=false;el('generate').disabled=photos.length<3;}
+};
+el('platform').onclick=event=>{
+  const target=event.target.closest('button[data-mode]');
+  if(!target)return;
+  mode=target.dataset.mode;
+  hideCopy();
+  for(const button of el('platform').querySelectorAll('button'))button.setAttribute('aria-pressed',button===target);
+  renderPreviews();renderOutput();
+};
+el('title').oninput=()=>{hideCopy();renderPreviews();renderOutput();};
+el('generateCopy').onclick=makeCopy;
+el('theme').onchange=hideCopy;
+</script></html>
