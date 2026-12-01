@@ -22,7 +22,7 @@ header{border-bottom:1px solid #ddc9b8;padding-bottom:15px}.hero{margin:28px 0 3
 <button class="primary wide" id="start">选择照片</button><p class="foot">你的照片只在当前设备处理</p></section>
 <section id="picker" tabindex="-1" hidden><header><button id="backHome" aria-label="返回首页">←</button><h2>选照片</h2><small id="count">0/9</small></header>
 <button id="pick">导入照片</button><input type="file" id="files" accept="image/*" multiple hidden><p id="status" role="status" hidden></p>
-<p id="pickerHint">一次导入 3–9 张照片。</p><div class="thumbs" id="thumbs"></div>
+<p id="pickerHint">一次导入 1–9 张照片。</p><div class="thumbs" id="thumbs"></div>
 <button class="primary wide" id="generate" disabled>生成排版</button></section>
 <section id="preview" tabindex="-1" hidden><header><button id="backPicker" aria-label="返回选照片">←</button><h2>排版预览</h2><span></span></header>
 <div class="row" id="platform"><button data-mode="note" aria-pressed="true">小红书 3:4</button><button data-mode="moments" aria-pressed="false">朋友圈 1:1</button></div>
@@ -218,7 +218,7 @@ function renderPreviews(){
 }
 function renderOutput(){
   el('output').replaceChildren();
-  for(let page=0;page<(mode==='note'?2:1);page++){
+  for(let page=0;page<(mode==='note'&&photos.length>1?2:1);page++){
     const wrapper=document.createElement('div'),canvas=makeCanvas(),button=document.createElement('button');
     const name=mode==='note'?(page===0?'小红书封面':'小红书内页'):'朋友圈拼图';
     draw(canvas,style,page);
@@ -273,13 +273,13 @@ function showScreen(active) {
 el('start').onclick=()=>showScreen('picker');
 el('backHome').onclick=()=>showScreen('home');
 el('backPicker').onclick=()=>showScreen('picker');
-el('generate').onclick=()=>{if(photos.length>=3 && !loading)showScreen('preview');};
+el('generate').onclick=()=>{if(photos.length>=1 && !loading)showScreen('preview');};
 el('pick').onclick=()=>el('files').click();
 el('files').onchange=async event=>{
   if(loading)return;
   const files=Array.from(event.target.files);
   event.target.value='';
-  if(files.length<3||files.length>9){setStatus('请一次选择 3–9 张照片。');return;}
+  if(files.length<1||files.length>9){setStatus('请一次选择 1–9 张照片。');return;}
   loading=true;
   el('pick').disabled=true;
   el('generate').disabled=true;
@@ -299,7 +299,7 @@ el('files').onchange=async event=>{
     el('pick').textContent='重新选择照片';
     render();
     setStatus('已导入 '+photos.length+' 张照片。');
-  }finally{loading=false;el('pick').disabled=false;el('generate').disabled=photos.length<3;}
+  }finally{loading=false;el('pick').disabled=false;el('generate').disabled=photos.length<1;}
 };
 el('platform').onclick=event=>{
   const target=event.target.closest('button[data-mode]');
