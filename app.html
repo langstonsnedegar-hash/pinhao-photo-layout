@@ -30,7 +30,7 @@ header{border-bottom:1px solid #ddc9b8;padding-bottom:15px}.hero{margin:28px 0 3
 <h2>排版样式</h2><div class="previews" id="previews"></div>
 <div class="row"><label for="title">店名（可选）</label><input id="title" type="text" maxlength="22" placeholder="输入店名"></div>
 <p id="exportStatus" role="status"></p>
-<div class="copy-tools"><label for="theme">照片主题</label><select id="theme"><option value="auto">按照片色调搭配</option><option value="cafe">咖啡与探店</option><option value="travel">旅行与风景</option><option value="daily">日常与朋友</option></select><button class="primary wide" id="generateCopy" aria-controls="copy" aria-expanded="false">生成配套文案</button></div>
+<div class="copy-tools"><label for="theme">照片主题</label><select id="theme"><option value="auto">按照片色调搭配</option><option value="cafe">咖啡与探店</option><option value="travel">旅行与风景</option><option value="daily">日常与朋友</option><option value="food">美食与料理</option><option value="pet">宠物</option><option value="celebration">节日与庆祝</option><option value="outdoors">运动与户外</option><option value="culture">展览与演出</option><option value="outfit">穿搭</option><option value="work">工作与学习</option><option value="family">家人与团聚</option></select><button class="primary wide" id="generateCopy" aria-controls="copy" aria-expanded="false">生成配套文案</button></div>
 <section id="copy" hidden><h2>配套文案</h2><p id="copyBasis"></p><div id="copyCards"></div><p id="copyStatus" role="status"></p></section></section></main>
 <script>
 const el = id => document.getElementById(id);
@@ -71,19 +71,27 @@ function makeCopy(){
     auto:['今天的片刻','#生活碎片 #照片日记'],
     cafe:['探店时光','#咖啡馆 #探店记录'],
     travel:['旅途一角','#旅行随拍 #风景记录'],
-    daily:['寻常日子','#日常记录 #生活照片']
+    daily:['寻常日子','#日常记录 #生活照片','和喜欢的人待在一起，寻常的一天也值得记录。'],
+    food:['餐桌上的片刻','#美食记录 #餐桌日记','先拍一张，再慢慢吃。'],
+    pet:['毛孩子的日常','#宠物日常 #萌宠记录','存一张毛孩子的照片，留给下次想它的时候看。'],
+    celebration:['值得庆祝的时刻','#节日记录 #庆祝时刻','把这一刻留在相册里，下次翻到还能想起当时的心情。'],
+    outdoors:['出门活动的一天','#户外日常 #运动记录','出了门才发现，给自己留一点活动的时间，心情会轻松许多。'],
+    culture:['今天的观演笔记','#看展日记 #演出记录','把看完后还记得的那个画面，留在这一页。'],
+    outfit:['今天这样穿','#今日穿搭 #穿搭记录','给今天这套搭配存个档，下次想不到穿什么就翻出来看。'],
+    work:['认真做事的一天','#学习记录 #工作日常','给忙碌的一天留张照片，也记下自己又往前走了一点。'],
+    family:['在一起的时间','#家庭日常 #团聚时光','在一起的时候，连很平常的细节都舍不得忘。']
   };
-  const [subject,tags] = subjects[theme.value];
+  const [subject,tags,detail = ''] = subjects[theme.value];
   const title = place ? place + ' · ' + subject : subject;
   const count = photos.length;
   const options = mode==='note' ? [
     [title,mood+'。用 '+count+' 张照片，记住当时的样子。'],
-    ['把'+subject+'拼成一页','从一张主图开始，剩下的照片留给那些容易错过的细节。'],
+    ['把'+subject+'拼成一页',detail || (count === 1 ? '用一张照片留住这个容易错过的细节。' : '从一张主图开始，剩下的照片留给那些容易错过的细节。')],
     ['照片里的小事',mood+'。过些日子再看，应该还会记得这一刻。']
   ] : [
     [title,mood+'。'],
-    ['今天留了 '+count+' 张照片','拼在一起，就成了今天的一小页。'],
-    ['舍不得删的一组','挑不出最喜欢的一张，那就都留下。']
+    ['今天留了 '+count+' 张照片',detail || (count === 1 ? '单独留一页，记住这个片刻。' : '拼在一起，就成了今天的一小页。')],
+    ['舍不得删的一组',count === 1 ? '这一张，值得留下。' : '挑不出最喜欢的一张，那就都留下。']
   ];
   el('copyBasis').textContent = tone+' · '+theme.selectedOptions[0].textContent;
   el('copyStatus').textContent = '';
